@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis juegos</title>
+<meta name="description" content="Juegos hechos a mano en HTML5: sin dependencias, sin descargas. Se juegan en el navegador.">
+<meta name="theme-color" content="#070a12">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+<style>
+  :root {
+    --bg: #070a12;
+    --card: #0d1320;
+    --line: rgba(255, 255, 255, .08);
+    --text: #e8edf7;
+    --muted: #95a3bb;
+    --neon: #56e1ff;
+    --neon2: #b06bff;
+    --brinca: #7ee081;
+    --brinca2: #4fb3d9;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 32px) 64px;
+    background:
+      radial-gradient(80vw 60vh at 15% -10%, rgba(86, 225, 255, .14), transparent 65%),
+      radial-gradient(70vw 55vh at 95% 5%, rgba(176, 107, 255, .13), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Rejilla tenue de fondo, como un salón arcade */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(70% 60% at 50% 0%, #000 20%, transparent 85%);
+    z-index: -1;
+  }
+
+  .wrap { max-width: 940px; margin: 0 auto; }
+
+  header { margin-bottom: clamp(24px, 4vw, 40px); }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--neon);
+    border: 1px solid rgba(86, 225, 255, .3);
+    background: rgba(86, 225, 255, .07);
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.9rem, 6.5vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: clamp(.95rem, 2.6vw, 1.05rem);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(14px, 2.5vw, 22px);
+  }
+
+  .card {
+    --accent: var(--neon);
+    --accent2: var(--neon2);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    background: linear-gradient(180deg, var(--card), #080c15);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 18px 42px -18px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .card:active { transform: translateY(-1px) scale(.995); }
+
+  /* Portada dibujada con CSS: sin imágenes externas */
+  .cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(120% 120% at 20% 15%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 60%),
+      radial-gradient(120% 130% at 85% 90%, color-mix(in srgb, var(--accent2) 32%, transparent), transparent 62%),
+      #0a0f1a;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(7, 10, 18, .75));
+  }
+
+  .cover .glyph {
+    font-size: clamp(2.6rem, 11vw, 3.8rem);
+    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--accent) 60%, transparent));
+    transition: transform .3s ease;
+  }
+
+  .card:hover .glyph { transform: scale(1.08) rotate(-3deg); }
+
+  .play {
+    position: absolute;
+    z-index: 1;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 650;
+    letter-spacing: .02em;
+    color: #04121a;
+    background: var(--accent);
+    box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    letter-spacing: -.01em;
+  }
+
+  .meta { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+
+  .tags {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin-block: 0;
+    padding-inline: 0;
+  }
+
+  .tags li {
+    font-size: .72rem;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .card.neon { --accent: var(--neon); --accent2: var(--neon2); }
+  .card.brinca { --accent: var(--brinca); --accent2: var(--brinca2); }
+
+  footer {
+    margin-top: clamp(28px, 5vw, 44px);
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    justify-content: space-between;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+
+  footer a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted rgba(255,255,255,.25); }
+  footer a:hover { color: var(--text); border-color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .card:hover, .card:focus-visible, .card:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">🎮 HTML5 arcade</span>
+    <h1>Mis juegos</h1>
+    <p class="lede">Juegos hechos a mano en HTML5 Canvas. Sin dependencias, sin descargas: se abren y se juegan al instante, también en el móvil.</p>
+  </header>
+
+  <main class="grid">
+
+    <a class="card neon" href="/neon-cazador/" aria-label="Jugar Neón Cazador">
+      <div class="cover">
+        <span class="glyph" aria-hidden="true">🚀</span>
+        <span class="play">▶ Jugar</span>
+      </div>
+      <div class="body">
+        <div class="title-row">
+          <h2>Neón Cazador</h2>
+          <span class="meta">Arcade</span>
+        </div>
+        <p>Shooter espacial de oleadas: enemigos kamikaze y tanques, jefes cada cinco rondas, disparo triple y escudos.</p>
+        <ul class="tags">
+          <li>Oleadas</li>
+          <li>Jefes</li>
+          <li>Instalable</li>
+        </ul>
+      </div>
+    </a>
+
+    <a class="card brinca" href="/brinca/" aria-label="Jugar Brinca">
+      <div class="cover">
+        <span class="glyph" aria-hidden="true">🏃</span>
+        <span class="play">▶ Jugar</span>
+      </div>
+      <div class="body">
+        <div class="title-row">
+          <h2>Brinca</h2>
+          <span class="meta">Plataformas</span>
+        </div>
+        <p>Plataformas 2D con triple nivel, doble salto, plataformas móviles, checkpoints y récord de tiempo guardado.</p>
+        <ul class="tags">
+          <li>3 niveles</li>
+          <li>Controles táctiles</li>
+          <li>Sin assets</li>
+        </ul>
+      </div>
+    </a>
+
+  </main>
+
+  <footer>
+    <span>Hecho con HTML5 Canvas y mucho café.</span>
+    <span><a id="gh" href="#" hidden>Ver el código en GitHub</a></span>
+  </footer>
+</div>
+
+<script>
+  // Enlace al perfil de GitHub deducido del dominio (usuario.github.io)
+  (function () {
+    var user = location.hostname.split('.')[0];
+    if (!user || location.protocol === 'file:') return;
+    var a = document.getElementById('gh');
+    a.href = 'https://github.com/' + user;
+    a.hidden = false;
+  })();
+</script>
+</body>
+</html>
